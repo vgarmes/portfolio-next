@@ -75,14 +75,16 @@ export function WaveRipplesDemo() {
         <WaveMark className="w-full" settings={settings} />
         <div className="grid gap-5 text-sm">
           {GROUPS.map(({ title, controls }) => (
-            <fieldset key={title} className="grid gap-2">
+            <fieldset key={title} className="grid min-w-0 gap-3 sm:gap-2">
               <legend className="mb-2 font-medium">{title}</legend>
               {controls.map(({ key, label, min, max, step }) => (
                 <label
                   key={key}
-                  className="grid grid-cols-[9rem_1fr_3rem] items-center gap-3"
+                  className="grid grid-cols-[1fr_3rem] items-center gap-x-3 gap-y-1 sm:grid-cols-[9rem_1fr_3rem]"
                 >
-                  <span className="text-muted-foreground">{label}</span>
+                  <span className="text-muted-foreground col-span-2 sm:col-span-1">
+                    {label}
+                  </span>
                   <input
                     type="range"
                     min={min}
@@ -95,7 +97,7 @@ export function WaveRipplesDemo() {
                         [key]: Number(event.target.value),
                       }))
                     }
-                    className="accent-current"
+                    className="min-w-0 accent-current"
                   />
                   <output className="text-right tabular-nums">
                     {settings[key].toFixed(decimals(step))}
