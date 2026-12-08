@@ -3,7 +3,7 @@ title: "Seed Fingerprint"
 date: 2026-11-23
 description: "A fingerprint drawn from any text, with one pen and no crossings"
 tags: ["generative", "svg"]
-draft: true
+draft: false
 ---
 
 import {
@@ -11,14 +11,26 @@ import {
   FingerprintAvatarsDemo,
 } from "@/components/demos/seed-fingerprint";
 
-Type anything and it gets a fingerprint. The same text always draws the same print, and changing a single letter draws a different one. It's drawn like a pen plotter would draw it, after [dhrv.pw's plotter](https://dhrv.pw/experiments/plotter): one pen, no fills, and a ridge stops before it crowds one already on the paper.
+The other day I was playing around with [dhrv.pw's plotter](https://dhrv.pw/experiments/plotter), where every seed draws a different plot, and my mind wandered off to fingerprints.
+
+Think about it: billions of people, and nobody shares one. Your fingerprint is yours.
+
+That's pretty much what a hash does for a piece of text. Same text in, same hash out. Change one letter and you get something completely different. So I wondered: what if a hash looked like a fingerprint?
+
+Here's what I ended up with. Type anything.
 
 <SeedFingerprintDemo />
 
-The text is hashed into 32 hex characters, whatever its length. The first three (in orange) choose what you notice at a glance: whether it's an arch, a loop or a whorl, which way a loop opens, and the tilt. The rest seed everything finer: where the cores and deltas sit, how the ridges wander, and where they end or fork. Those endings and forks, the minutiae, are what real prints are matched by.
+## How it works
+
+Whatever you type gets turned into a hash: 32 characters of gibberish, whether you typed one word or a whole paragraph.
+
+The first three, the orange ones, decide what you'd notice from across the room. Is it an arch, a loop or a whorl? Which way does the loop open? Is it leaning?
+
+The rest is in the details. It decides where the swirls are centred, how the ridges wander, and where they stop or split in two. Those tiny stops and splits are what gets compared when real prints are matched, so it felt right that they carry most of the hash.
 
 ## As an avatar
 
-The same idea makes an avatar, like the ones that pick a background colour from your name. The print is cropped to a circle around its core, with fewer, thicker ridges so it still reads at 24px, and the hash also picks its hue. Names ignore case, so "Ada" and "ada " get the same avatar.
+You know those default avatars that give you a coloured circle when you haven't uploaded a photo? I thought it would be a cool idea if that fallback were a fingerprint drawn from your name instead. Something that actually identifies you.
 
 <FingerprintAvatarsDemo />

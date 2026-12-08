@@ -15,10 +15,9 @@ import {
   VIEW_WIDTH,
   type FingerprintSettings,
   type Pattern,
-  avatarSeed,
-  hashHue,
 } from "@/lib/fingerprint";
-import { avatarColours, FingerprintAvatar } from "../fingerprint-avatar";
+import { FingerprintAvatar } from "../fingerprint-avatar";
+import { ChevronDown } from "lucide-react";
 import { Demo } from "../demo";
 import styles from "./seed-fingerprint.module.css";
 
@@ -212,32 +211,40 @@ export function SeedFingerprintDemo() {
           </div>
         )}
 
-        <div className="grid gap-2 text-sm">
-          <label className="grid grid-cols-[9rem_1fr] items-center gap-3">
+        <div className="grid gap-3 text-sm sm:gap-2">
+          <label className="grid items-center gap-x-3 gap-y-1 sm:grid-cols-[9rem_1fr]">
             <span className="text-muted-foreground">Pattern</span>
-            <select
-              value={settings.pattern}
-              onChange={(event) =>
-                setSettings((current) => ({
-                  ...current,
-                  pattern: event.target.value as Pattern | "auto",
-                }))
-              }
-              className="bg-background rounded border px-2 py-1"
-            >
-              {PATTERN_OPTIONS.map((option) => (
-                <option key={option} value={option}>
-                  {option === "auto" ? "From the hash" : option}
-                </option>
-              ))}
-            </select>
+            <span className="relative">
+              <select
+                value={settings.pattern}
+                onChange={(event) =>
+                  setSettings((current) => ({
+                    ...current,
+                    pattern: event.target.value as Pattern | "auto",
+                  }))
+                }
+                className="bg-background w-full appearance-none rounded border py-1 pr-8 pl-2"
+              >
+                {PATTERN_OPTIONS.map((option) => (
+                  <option key={option} value={option}>
+                    {option === "auto" ? "From the hash" : option}
+                  </option>
+                ))}
+              </select>
+              <ChevronDown
+                aria-hidden
+                className="text-muted-foreground pointer-events-none absolute top-1/2 right-2.5 size-4 -translate-y-1/2"
+              />
+            </span>
           </label>
           {CONTROLS.map(({ key, label, min, max, step }) => (
             <label
               key={key}
-              className="grid grid-cols-[9rem_1fr_3rem] items-center gap-3"
+              className="grid grid-cols-[1fr_3rem] items-center gap-x-3 gap-y-1 sm:grid-cols-[9rem_1fr_3rem]"
             >
-              <span className="text-muted-foreground">{label}</span>
+              <span className="text-muted-foreground col-span-2 sm:col-span-1">
+                {label}
+              </span>
               <input
                 type="range"
                 min={min}
@@ -250,21 +257,21 @@ export function SeedFingerprintDemo() {
                     [key]: Number(event.target.value),
                   }))
                 }
-                className="accent-current"
+                className="min-w-0 accent-current"
               />
               <output className="text-right tabular-nums">
                 {settings[key].toFixed(2)}
               </output>
             </label>
           ))}
-          <label className="grid grid-cols-[9rem_1fr] items-center gap-3">
-            <span className="text-muted-foreground">Show minutiae</span>
+          <label className="flex w-fit items-center gap-2">
             <input
               type="checkbox"
               checked={showMarks}
               onChange={(event) => setShowMarks(event.target.checked)}
-              className="justify-self-start accent-current"
+              className="accent-current"
             />
+            <span className="text-muted-foreground">Show minutiae</span>
           </label>
         </div>
 
@@ -286,58 +293,16 @@ export function SeedFingerprintDemo() {
   );
 }
 
-const SAMPLE_NAMES = [
-  "Ada Lovelace",
-  "Grace Hopper",
-  "Alan Turing",
-  "Katherine Johnson",
-  "Linus Torvalds",
-  "Margaret Hamilton",
-  "Tim Berners-Lee",
-  "Radia Perlman",
-];
-
-const initials = (name: string) =>
-  name
-    .trim()
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((word) => word[0]?.toUpperCase() ?? "")
-    .join("");
-
-/** The usual avatar: initials on a colour picked from the name. */
-function InitialsAvatar({ name, size }: { name: string; size: number }) {
-  const { paper, ink } = avatarColours(hashHue(avatarSeed(name)));
-  return (
-    <span
-      aria-hidden
-      className="grid shrink-0 place-items-center rounded-full font-medium"
-      style={{
-        width: size,
-        height: size,
-        background: paper,
-        color: ink,
-        fontSize: size * 0.4,
-      }}
-    >
-      {initials(name)}
-    </span>
-  );
-}
-
-/**
- * Fingerprint avatars at real sizes, next to the usual initials-on-a-colour
- * avatar in the same hue, to see whether the print earns its place.
- */
+/** A fingerprint avatar drawn from a name, as a fallback for a missing photo. */
 export function FingerprintAvatarsDemo() {
   const [name, setName] = useState("Your Name");
-  const names = [name, ...SAMPLE_NAMES];
 
   return (
     <Demo>
-      <div className="flex w-full max-w-md flex-col gap-6">
-        <label className="grid gap-2 text-sm">
-          <span className="font-medium">Name or email</span>
+      <div className="flex w-full max-w-xs flex-col items-center gap-6">
+        <FingerprintAvatar name={name} size={96} />
+        <label className="grid w-full gap-2 text-sm">
+          <span className="font-medium">Name</span>
           <input
             value={name}
             onChange={(event) => setName(event.target.value)}
@@ -346,22 +311,6 @@ export function FingerprintAvatarsDemo() {
             className="bg-background rounded border px-3 py-2 text-base"
           />
         </label>
-
-        <div className="grid grid-cols-[2.5rem_1.5rem_2.5rem_6rem_1fr] items-center gap-x-4 gap-y-3 text-sm">
-          <span className="text-muted-foreground col-span-4 text-xs">
-            Initials, then the print at 24, 40 and 96px
-          </span>
-          <span />
-          {names.map((n, i) => (
-            <div key={i} className="contents">
-              <InitialsAvatar name={n} size={40} />
-              <FingerprintAvatar name={n} size={24} />
-              <FingerprintAvatar name={n} size={40} />
-              <FingerprintAvatar name={n} size={96} />
-              <span className="truncate">{n || "—"}</span>
-            </div>
-          ))}
-        </div>
       </div>
     </Demo>
   );
